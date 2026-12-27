@@ -1,0 +1,80 @@
+{
+  "name": "OSV.dev Dependency CVEs -> Slack DevSecOps",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Run Apify osv-supply-chain-vulns",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~osv-supply-chain-vulns/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"packages\": [\"PyPI:urllib3@2.0.0\", \"npm:axios@1.6.0\"], \"onlyNewItems\": true}"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Post Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "channel": "#alerts",
+        "text": "\ud83d\udee1\ufe0f *OSV Supply-Chain Vuln*: {{$json.ecosystem}}:{{$json.package}} \u2014 {{$json.advisoryId}} ({{$json.aliases}}) | {{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Apify osv-supply-chain-vulns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify osv-supply-chain-vulns": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

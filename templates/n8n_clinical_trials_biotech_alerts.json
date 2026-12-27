@@ -1,0 +1,80 @@
+{
+  "name": "ClinicalTrials.gov Phase 3 Updates -> Slack Biotech CI",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Run Apify clinical-trials-delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~clinical-trials-delta/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"condition\": \"oncology\", \"phases\": [\"PHASE3\"], \"statuses\": [\"RECRUITING\"], \"onlyNewItems\": true}"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Post Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "channel": "#alerts",
+        "text": "\ud83e\uddec *Clinical Trial Update*: {{$json.nctId}} \u2014 {{$json.briefTitle}} ({{$json.sponsor}}) | {{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Apify clinical-trials-delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify clinical-trials-delta": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

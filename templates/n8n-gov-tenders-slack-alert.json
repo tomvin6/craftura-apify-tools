@@ -1,0 +1,43 @@
+{
+  "name": "Daily EU/UK/US Government Tenders -> Slack Alert (Apify PPE Delta)",
+  "nodes": [
+    {
+      "name": "Daily 08:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 8 * * *" }] }
+      }
+    },
+    {
+      "name": "Run Apify Gov Tenders Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~gov-tenders-monitor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"sources\":[\"uk_contracts\",\"eu_ted\",\"us_grants\"],\"keywords\":[\"cloud\",\"cybersecurity\",\"ai\"],\"onlyNewItems\":true,\"watchlistKey\":\"daily-slack\"}"
+      }
+    },
+    {
+      "name": "Post New Tenders to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [740, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "text": "=:loudspeaker: *[{{$json.region}}] {{$json.title}}*\nBuyer: {{$json.buyerName}} | Value: {{$json.estimatedValue}} {{$json.currency}}\nDeadline: {{$json.deadlineAt}}\n{{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Daily 08:00 Trigger": { "main": [[{ "node": "Run Apify Gov Tenders Monitor", "type": "main", "index": 0 }]] },
+    "Run Apify Gov Tenders Monitor": { "main": [[{ "node": "Post New Tenders to Slack", "type": "main", "index": 0 }]] }
+  }
+}

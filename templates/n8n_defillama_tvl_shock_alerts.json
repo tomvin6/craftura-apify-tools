@@ -1,0 +1,80 @@
+{
+  "name": "DeFiLlama TVL Shock Alert -> Slack Quant Desk",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Run Apify defillama-tvl-alerts-delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~defillama-tvl-alerts-delta/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"minTvlUsd\": 100000000, \"minAbsChange1dPct\": 5.0, \"alertsOnly\": true}"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Post Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "channel": "#alerts",
+        "text": "\ud83d\udcc9 *DeFi TVL Shock*: {{$json.name}} ({{$json.category}}) moved {{$json.change1dPct}}% in 24h | TVL: ${{$json.tvlUsd}} | {{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Apify defillama-tvl-alerts-delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify defillama-tvl-alerts-delta": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

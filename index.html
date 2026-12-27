@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autonomous Data & MCP Micro-APIs — 35 Apify PPE Actors</title>
+<style>
+  :root { --bg:#0b1020; --card:#131b31; --border:#243154; --text:#e8eefc; --muted:#97a6c9; --accent:#5eead4; --accent2:#818cf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:1180px; margin:0 auto; padding:36px 20px 64px; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:20px; }
+  h1 { margin:0; font-size:2rem; letter-spacing:-0.02em; }
+  .sub { color:var(--muted); margin:6px 0 0; max-width:680px; }
+  .stats { display:flex; gap:14px; flex-wrap:wrap; }
+  .stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 16px; text-align:center; }
+  .stat b { display:block; font-size:1.3rem; color:var(--accent); }
+  .stat span { font-size:0.78rem; color:var(--muted); }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  button.fbtn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:7px 14px; cursor:pointer; font-size:0.86rem; }
+  button.fbtn.active { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .badge { font-size:0.72rem; padding:3px 9px; border-radius:999px; background:#1e2948; color:var(--accent); font-weight:600; }
+  .wave { font-size:0.72rem; padding:3px 9px; border-radius:999px; background:#251f47; color:#c4b5fd; font-weight:600; }
+  .card h3 { margin:0; font-size:1.03rem; }
+  .slug { font-family:ui-monospace,monospace; font-size:0.8rem; color:var(--muted); }
+  .price { font-size:0.9rem; color:var(--accent); font-weight:600; margin-top:auto; }
+  .copy { background:#1b2644; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 10px; font-size:0.78rem; cursor:pointer; align-self:flex-start; }
+  .copy:hover { border-color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>35 Autonomous Pay-Per-Event &amp; MCP Data Actors</h1>
+      <p class="sub">Zero-browser, legally safe public-API monitors with incremental delta cursors, MCP schemas, and n8n/Make/Zapier automation templates.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>35</b><span>Tested Actors</span></div>
+      <div class="stat"><b>6</b><span>Launch Waves</span></div>
+      <div class="stat"><b>$0.0015+</b><span>PPE Pricing</span></div>
+    </div>
+  </header>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const ACTORS = [
+  {
+    "actor_id": "local/gov-tenders-monitor",
+    "name": "EU, UK & US Government Tenders & Grants Delta Monitor",
+    "local_path": "actors/gov-tenders-monitor",
+    "ppe_event": "tender-delivered",
+    "price_usd": 0.002,
+    "wave": 1,
+    "category": "Regulatory & Gov",
+    "expected_fields": [
+      "tenderUid",
+      "source",
+      "region",
+      "title",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/saas-pricing-diff-monitor",
+    "name": "SaaS Pricing, Plan & Changelog Diff Monitor",
+    "local_path": "actors/saas-pricing-diff-monitor",
+    "ppe_event": "pricing-page-checked",
+    "price_usd": 0.02,
+    "wave": 1,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "url",
+      "domain",
+      "checkedAt",
+      "snapshotHash",
+      "planCount"
+    ]
+  },
+  {
+    "actor_id": "local/multi-ats-jobs-monitor",
+    "name": "Multi-ATS Public Jobs & Hiring-Signal Monitor",
+    "local_path": "actors/multi-ats-jobs-monitor",
+    "ppe_event": "job-delivered",
+    "price_usd": 0.0015,
+    "wave": 1,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "jobUid",
+      "ats",
+      "company",
+      "title",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/web-to-clean-markdown-mcp",
+    "name": "Web-to-Clean-Markdown & Metadata Extractor (MCP Server)",
+    "local_path": "actors/web-to-clean-markdown-mcp",
+    "ppe_event": "page-cleaned",
+    "price_usd": 0.005,
+    "wave": 1,
+    "category": "AI & MCP",
+    "expected_fields": [
+      "url",
+      "title",
+      "markdown",
+      "wordCount"
+    ]
+  },
+  {
+    "actor_id": "local/clinical-trials-delta",
+    "name": "ClinicalTrials.gov v2 Studies & Phase Delta Monitor",
+    "local_path": "actors/clinical-trials-delta",
+    "ppe_event": "trial-delivered",
+    "price_usd": 0.003,
+    "wave": 1,
+    "category": "Biotech & Research",
+    "expected_fields": [
+      "trialUid",
+      "nctId",
+      "overallStatus",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/sec-edgar-filings-delta",
+    "name": "SEC EDGAR Filings Delta Monitor (8-K, 10-K, 10-Q, Form 4)",
+    "local_path": "actors/sec-edgar-filings-delta",
+    "ppe_event": "filing-delivered",
+    "price_usd": 0.002,
+    "wave": 2,
+    "category": "Finance & DeFi",
+    "expected_fields": [
+      "filingUid",
+      "cik",
+      "form",
+      "accessionNumber",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/cisa-kev-vulns-delta",
+    "name": "CISA Known Exploited Vulnerabilities (KEV) Delta Monitor",
+    "local_path": "actors/cisa-kev-vulns-delta",
+    "ppe_event": "vuln-delivered",
+    "price_usd": 0.002,
+    "wave": 2,
+    "category": "Security & AppSec",
+    "expected_fields": [
+      "cveId",
+      "vendorProject",
+      "product",
+      "dateAdded"
+    ]
+  },
+  {
+    "actor_id": "local/fda-recalls-delta",
+    "name": "FDA Drug, Medical Device & Food Recalls Delta Monitor",
+    "local_path": "actors/fda-recalls-delta",
+    "ppe_event": "recall-delivered",
+    "price_usd": 0.002,
+    "wave": 2,
+    "category": "Regulatory & Gov",
+    "expected_fields": [
+      "recallUid",
+      "category",
+      "recallNumber",
+      "classification"
+    ]
+  },
+  {
+    "actor_id": "local/federal-register-rules-delta",
+    "name": "US Federal Register Proposed & Final Rules Delta Monitor",
+    "local_path": "actors/federal-register-rules-delta",
+    "ppe_event": "rule-delivered",
+    "price_usd": 0.002,
+    "wave": 2,
+    "category": "Regulatory & Gov",
+    "expected_fields": [
+      "documentNumber",
+      "title",
+      "type",
+      "htmlUrl"
+    ]
+  },
+  {
+    "actor_id": "local/defillama-tvl-alerts-delta",
+    "name": "DeFiLlama Protocol TVL & DeFi Risk Alert Monitor",
+    "local_path": "actors/defillama-tvl-alerts-delta",
+    "ppe_event": "protocol-checked",
+    "price_usd": 0.003,
+    "wave": 2,
+    "category": "Finance & DeFi",
+    "expected_fields": [
+      "slug",
+      "name",
+      "tvlUsd",
+      "tvlAlert",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/github-releases-changelog-delta",
+    "name": "GitHub Releases & Breaking-Change Changelog Monitor",
+    "local_path": "actors/github-releases-changelog-delta",
+    "ppe_event": "release-delivered",
+    "price_usd": 0.002,
+    "wave": 3,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "releaseUid",
+      "repository",
+      "tagName",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/cloud-status-incidents-delta",
+    "name": "Cloud & SaaS Statuspage Incidents Delta Monitor",
+    "local_path": "actors/cloud-status-incidents-delta",
+    "ppe_event": "incident-delivered",
+    "price_usd": 0.002,
+    "wave": 3,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "incidentUid",
+      "provider",
+      "incidentId",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/nvd-cve-monitor",
+    "name": "NIST NVD CVE Security Advisories & CVSS Delta Monitor",
+    "local_path": "actors/nvd-cve-monitor",
+    "ppe_event": "cve-delivered",
+    "price_usd": 0.002,
+    "wave": 3,
+    "category": "Security & AppSec",
+    "expected_fields": [
+      "cveId",
+      "severity",
+      "cvssScore",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/crtsh-subdomains-delta",
+    "name": "Certificate Transparency (crt.sh) New Subdomain Monitor",
+    "local_path": "actors/crtsh-subdomains-delta",
+    "ppe_event": "subdomain-delivered",
+    "price_usd": 0.002,
+    "wave": 3,
+    "category": "Security & AppSec",
+    "expected_fields": [
+      "subdomainUid",
+      "domain",
+      "subdomain",
+      "isWildcard"
+    ]
+  },
+  {
+    "actor_id": "local/pypi-npm-releases-delta",
+    "name": "PyPI & npm Package Release & Supply-Chain Delta Monitor",
+    "local_path": "actors/pypi-npm-releases-delta",
+    "ppe_event": "package-release-delivered",
+    "price_usd": 0.002,
+    "wave": 3,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "releaseUid",
+      "registry",
+      "package",
+      "version",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/dockerhub-tags-delta",
+    "name": "Docker Hub Container Image Releases & Digest Monitor",
+    "local_path": "actors/dockerhub-tags-delta",
+    "ppe_event": "image-tag-delivered",
+    "price_usd": 0.002,
+    "wave": 3,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "tagUid",
+      "repository",
+      "tag",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/hackernews-mentions-delta",
+    "name": "Hacker News Brand, Competitor & Keyword Mentions Monitor",
+    "local_path": "actors/hackernews-mentions-delta",
+    "ppe_event": "mention-delivered",
+    "price_usd": 0.0015,
+    "wave": 4,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "mentionUid",
+      "objectId",
+      "keyword",
+      "hnUrl"
+    ]
+  },
+  {
+    "actor_id": "local/remotive-remote-jobs-delta",
+    "name": "Remote Tech Jobs Delta Monitor (Remotive Public API)",
+    "local_path": "actors/remotive-remote-jobs-delta",
+    "ppe_event": "remote-job-delivered",
+    "price_usd": 0.0015,
+    "wave": 4,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "jobUid",
+      "source",
+      "title",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/arxiv-ai-papers-delta",
+    "name": "arXiv AI & Research Papers Delta Monitor",
+    "local_path": "actors/arxiv-ai-papers-delta",
+    "ppe_event": "paper-delivered",
+    "price_usd": 0.0015,
+    "wave": 4,
+    "category": "Biotech & Research",
+    "expected_fields": [
+      "arxivId",
+      "title",
+      "primaryCategory",
+      "entryUrl"
+    ]
+  },
+  {
+    "actor_id": "local/openalex-research-delta",
+    "name": "OpenAlex Global R&D Publications & Citations Monitor",
+    "local_path": "actors/openalex-research-delta",
+    "ppe_event": "work-delivered",
+    "price_usd": 0.0015,
+    "wave": 4,
+    "category": "Biotech & Research",
+    "expected_fields": [
+      "openalexId",
+      "title",
+      "isOpenAccess",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/ecb-fx-rates-monitor",
+    "name": "Central Bank & ECB FX Rates & Threshold Alert Monitor",
+    "local_path": "actors/ecb-fx-rates-monitor",
+    "ppe_event": "fx-rate-checked",
+    "price_usd": 0.005,
+    "wave": 4,
+    "category": "Finance & DeFi",
+    "expected_fields": [
+      "pair",
+      "base",
+      "quote",
+      "rate",
+      "thresholdBreached"
+    ]
+  },
+  {
+    "actor_id": "local/wikipedia-pageviews-trends",
+    "name": "Wikipedia Entity & Brand Attention Spike Monitor",
+    "local_path": "actors/wikipedia-pageviews-trends",
+    "ppe_event": "entity-checked",
+    "price_usd": 0.005,
+    "wave": 4,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "article",
+      "project",
+      "latestViews",
+      "spikeRatio",
+      "attentionSpike"
+    ]
+  },
+  {
+    "actor_id": "local/osv-supply-chain-vulns",
+    "name": "OSV.dev Open-Source Supply-Chain Vulnerability Scanner",
+    "local_path": "actors/osv-supply-chain-vulns",
+    "ppe_event": "osv-vuln-delivered",
+    "price_usd": 0.003,
+    "wave": 3,
+    "category": "Security & AppSec",
+    "expected_fields": [
+      "vulnUid",
+      "ecosystem",
+      "package",
+      "advisoryId",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/producthunt-launches-delta",
+    "name": "Product Hunt Daily Launches & Tech Radar Delta Monitor",
+    "local_path": "actors/producthunt-launches-delta",
+    "ppe_event": "launch-delivered",
+    "price_usd": 0.002,
+    "wave": 4,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "launchUid",
+      "title",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/dns-domain-health-monitor",
+    "name": "DNS-over-HTTPS (DoH) & SPF/DMARC Domain Drift Monitor",
+    "local_path": "actors/dns-domain-health-monitor",
+    "ppe_event": "domain-checked",
+    "price_usd": 0.005,
+    "wave": 5,
+    "category": "Security & AppSec",
+    "expected_fields": [
+      "checkKey",
+      "domain",
+      "recordType",
+      "hasSpf",
+      "dnsChanged"
+    ]
+  },
+  {
+    "actor_id": "local/usgs-earthquakes-alerts",
+    "name": "USGS Global Earthquake & Seismic Risk Delta Monitor",
+    "local_path": "actors/usgs-earthquakes-alerts",
+    "ppe_event": "quake-delivered",
+    "price_usd": 0.002,
+    "wave": 5,
+    "category": "Risk & Logistics",
+    "expected_fields": [
+      "eventId",
+      "magnitude",
+      "tsunami",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/nws-severe-weather-alerts",
+    "name": "NOAA / NWS US Severe Weather & Supply-Chain Alerts Monitor",
+    "local_path": "actors/nws-severe-weather-alerts",
+    "ppe_event": "weather-alert-delivered",
+    "price_usd": 0.002,
+    "wave": 5,
+    "category": "Risk & Logistics",
+    "expected_fields": [
+      "alertId",
+      "event",
+      "severity"
+    ]
+  },
+  {
+    "actor_id": "local/worldbank-macro-indicators",
+    "name": "World Bank Macro & Country Economic Indicators Monitor",
+    "local_path": "actors/worldbank-macro-indicators",
+    "ppe_event": "indicator-delivered",
+    "price_usd": 0.002,
+    "wave": 5,
+    "category": "Finance & DeFi",
+    "expected_fields": [
+      "rowUid",
+      "countryIso3",
+      "indicatorCode",
+      "year",
+      "value"
+    ]
+  },
+  {
+    "actor_id": "local/npm-download-trends-monitor",
+    "name": "npm Package Download Velocity & Breakout Trend Monitor",
+    "local_path": "actors/npm-download-trends-monitor",
+    "ppe_event": "package-checked",
+    "price_usd": 0.003,
+    "wave": 6,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "package",
+      "weeklyDownloads",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/github-repo-traction-delta",
+    "name": "GitHub Repository Stars, Forks & Traction Velocity Monitor",
+    "local_path": "actors/github-repo-traction-delta",
+    "ppe_event": "repo-checked",
+    "price_usd": 0.003,
+    "wave": 6,
+    "category": "GTM & Sales",
+    "expected_fields": [
+      "repository",
+      "stars",
+      "forks",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/huggingface-trending-models-delta",
+    "name": "Hugging Face Trending AI Models Delta Monitor",
+    "local_path": "actors/huggingface-trending-models-delta",
+    "ppe_event": "model-delivered",
+    "price_usd": 0.002,
+    "wave": 6,
+    "category": "AI & MCP",
+    "expected_fields": [
+      "modelId",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/cve-circl-recent-delta",
+    "name": "CIRCL Latest CVE Security Advisories Delta Monitor",
+    "local_path": "actors/cve-circl-recent-delta",
+    "ppe_event": "advisory-delivered",
+    "price_usd": 0.002,
+    "wave": 6,
+    "category": "Security & AppSec",
+    "expected_fields": [
+      "cveId",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/pubmed-biomed-papers-delta",
+    "name": "NCBI PubMed Biomedical Research Delta Monitor",
+    "local_path": "actors/pubmed-biomed-papers-delta",
+    "ppe_event": "article-delivered",
+    "price_usd": 0.002,
+    "wave": 6,
+    "category": "Biotech & Research",
+    "expected_fields": [
+      "pmid",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/stackoverflow-tags-questions-delta",
+    "name": "Stack Overflow Tag & Developer Support Questions Delta Monitor",
+    "local_path": "actors/stackoverflow-tags-questions-delta",
+    "ppe_event": "question-delivered",
+    "price_usd": 0.0015,
+    "wave": 6,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "questionId",
+      "score",
+      "isAnswered",
+      "url"
+    ]
+  },
+  {
+    "actor_id": "local/lobsters-tech-news-delta",
+    "name": "Lobste.rs Engineering & Security News Delta Monitor",
+    "local_path": "actors/lobsters-tech-news-delta",
+    "ppe_event": "story-delivered",
+    "price_usd": 0.0015,
+    "wave": 6,
+    "category": "DevOps & Cloud",
+    "expected_fields": [
+      "storyId",
+      "score",
+      "url"
+    ]
+  }
+];
+const categories = ["All", ...new Set(ACTORS.map(a => a.category))];
+let activeCat = "All";
+
+function renderFilters() {
+  const el = document.getElementById("filters");
+  el.innerHTML = categories.map(c => `<button class="fbtn ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
+function setCat(c) { activeCat = c; renderFilters(); renderGrid(); }
+function copySnippet(slug) {
+  const cmd = `curl -X POST "https://api.apify.com/v2/acts/craftura~${slug}/run-sync-get-dataset-items?token=$APIFY_TOKEN" -H "Content-Type: application/json" -d '{"onlyNewItems":true}'`;
+  navigator.clipboard?.writeText(cmd);
+  alert("Copied API snippet for " + slug);
+}
+function renderGrid() {
+  const list = activeCat === "All" ? ACTORS : ACTORS.filter(a => a.category === activeCat);
+  document.getElementById("grid").innerHTML = list.map(a => {
+    const slug = a.local_path.replace("actors/", "");
+    return `<div class="card">
+      <div class="top"><span class="badge">${a.category}</span><span class="wave">Wave ${a.wave}</span></div>
+      <h3>${a.name}</h3>
+      <div class="slug">${slug}</div>
+      <div class="price">$${a.price_usd} / ${a.ppe_event}</div>
+      <button class="copy" onclick="copySnippet('${slug}')">Copy Apify API Call</button>
+    </div>`;
+  }).join("");
+}
+renderFilters();
+renderGrid();
+</script>
+</body>
+</html>

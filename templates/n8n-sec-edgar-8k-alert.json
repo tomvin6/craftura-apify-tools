@@ -1,0 +1,42 @@
+{
+  "name": "Hourly SEC EDGAR 8-K / Form 4 Delta -> Slack Alert (Apify PPE)",
+  "nodes": [
+    {
+      "name": "Hourly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 * * * *" }] }
+      }
+    },
+    {
+      "name": "Run SEC EDGAR Delta Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~sec-edgar-filings-delta/run-sync-get-dataset-items",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"ciks\":[\"0000320193\",\"0001045810\"],\"forms\":[\"8-K\",\"10-K\",\"4\"],\"onlyNewItems\":true,\"watchlistKey\":\"hourly-sec\"}"
+      }
+    },
+    {
+      "name": "Post Filing Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [760, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "text": "=:page_facing_up: *SEC {{$json.form}} — {{$json.ticker}} ({{$json.companyName}})*\nFiled: {{$json.filingDate}} | {{$json.primaryDocDescription}}\n{{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Hourly Trigger": { "main": [[{ "node": "Run SEC EDGAR Delta Monitor", "type": "main", "index": 0 }]] },
+    "Run SEC EDGAR Delta Monitor": { "main": [[{ "node": "Post Filing Alert to Slack", "type": "main", "index": 0 }]] }
+  }
+}

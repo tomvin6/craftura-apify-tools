@@ -1,0 +1,42 @@
+{
+  "name": "Weekly Competitor SaaS Pricing Diff -> Slack Alert (Apify PPE)",
+  "nodes": [
+    {
+      "name": "Weekly Monday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 * * 1" }] }
+      }
+    },
+    {
+      "name": "Run SaaS Pricing Diff Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~saas-pricing-diff-monitor/run-sync-get-dataset-items",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"targetUrls\":[\"https://linear.app/pricing\",\"https://supabase.com/pricing\"],\"onlyChanges\":true,\"watchlistKey\":\"competitors\"}"
+      }
+    },
+    {
+      "name": "Alert Product Marketing in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [760, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "text": "=:chart_with_upwards_trend: *Pricing Change Detected on {{$json.domain}}*\nSummary: {{$json.changeSummary}}\nPlans: {{$json.planCount}} | URL: {{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Monday 09:00": { "main": [[{ "node": "Run SaaS Pricing Diff Monitor", "type": "main", "index": 0 }]] },
+    "Run SaaS Pricing Diff Monitor": { "main": [[{ "node": "Alert Product Marketing in Slack", "type": "main", "index": 0 }]] }
+  }
+}

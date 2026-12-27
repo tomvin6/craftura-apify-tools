@@ -1,0 +1,42 @@
+{
+  "name": "Daily Multi-ATS Hiring Signal -> Webhook/CRM (Apify PPE Delta)",
+  "nodes": [
+    {
+      "name": "Daily 07:30 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "30 7 * * *" }] }
+      }
+    },
+    {
+      "name": "Run Multi-ATS Jobs Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/craftura~multi-ats-jobs-monitor/run-sync-get-dataset-items",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"boards\":[\"greenhouse:stripe\",\"ashby:linear\"],\"keywords\":[\"ai\",\"security\",\"platform\"],\"onlyNewItems\":true,\"watchlistKey\":\"gtm-signals\"}"
+      }
+    },
+    {
+      "name": "Send Hiring Signal to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [760, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "text": "=:briefcase: *New Hiring Signal at {{$json.company}} ({{$json.ats}})*\nRole: {{$json.title}} ({{$json.location}})\n{{$json.url}}"
+      }
+    }
+  ],
+  "connections": {
+    "Daily 07:30 Trigger": { "main": [[{ "node": "Run Multi-ATS Jobs Monitor", "type": "main", "index": 0 }]] },
+    "Run Multi-ATS Jobs Monitor": { "main": [[{ "node": "Send Hiring Signal to Slack", "type": "main", "index": 0 }]] }
+  }
+}

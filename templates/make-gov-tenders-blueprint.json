@@ -1,0 +1,35 @@
+{
+  "name": "Make.com Blueprint — Daily Gov Tenders Delta to Slack",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/craftura~gov-tenders-monitor/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN",
+        "method": "post",
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"sources\":[\"uk_contracts\",\"eu_ted\",\"us_grants\"],\"keywords\":[\"cloud\",\"software\"],\"onlyNewItems\":true,\"watchlistKey\":\"make-daily\"}",
+        "parseResponse": true
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "mapper": { "array": "{{1.data}}" }
+    },
+    {
+      "id": 3,
+      "module": "slack:CreateMessage",
+      "version": 4,
+      "mapper": {
+        "channel": "#tenders-alerts",
+        "text": "[{{2.region}}] {{2.title}} — {{2.buyerName}} ({{2.estimatedValue}} {{2.currency}}) {{2.url}}"
+      }
+    }
+  ]
+}

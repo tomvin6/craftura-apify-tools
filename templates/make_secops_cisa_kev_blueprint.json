@@ -1,0 +1,24 @@
+{
+  "name": "SecOps CISA KEV + NVD Critical CVE Alert Blueprint",
+  "flow": [
+    {
+      "id": 1,
+      "module": "apify:runActorSync",
+      "parameters": {
+        "actorId": "craftura~cisa-kev-vulns-delta",
+        "body": {
+          "onlyNewItems": true,
+          "watchlistKey": "make-secops"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "slack:createMessage",
+      "parameters": {
+        "channel": "#secops-alerts",
+        "text": "CISA KEV Alert: {{1.cveId}} \u2014 {{1.vendorProject}} {{1.product}} (Due {{1.dueDate}})"
+      }
+    }
+  ]
+}
